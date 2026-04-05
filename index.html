@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Max Watermark Converter</title>
+  <style>
+    :root {
+      --bg: #05030a;
+      --surface: #120a1b;
+      --surface-2: #1b0f29;
+      --border: rgba(255,255,255,0.08);
+      --text: #f8ecff;
+      --muted: #b49ad0;
+      --accent: #b347ff;
+      --accent-2: #ff2f5b;
+      --radius-lg: 18px;
+      --radius-xl: 26px;
+      --shadow-lg: 0 22px 70px rgba(0,0,0,0.55);
+      --font-body: system-ui, -apple-system, BlinkMacSystemFont, 'Inter', sans-serif;
+    }
+    *,*::before,*::after { box-sizing:border-box; margin:0; padding:0; }
+    body {
+      min-height:100vh;
+      margin:0;
+      font-family:var(--font-body);
+      background:radial-gradient(circle at top,#2b1055 0,#05030a 55%);
+      color:var(--text);
+      display:flex;
+      align-items:stretch;
+      justify-content:center;
+      padding:24px;
+    }
+    .app {
+      width:100%;
+      max-width:1120px;
+      background:linear-gradient(145deg,#160c23,#05030a);
+      border-radius:32px;
+      border:1px solid rgba(255,255,255,0.06);
+      box-shadow:var(--shadow-lg);
+      padding:24px 24px 26px;
+      display:grid;
+      grid-template-columns:minmax(0,1.35fr) minmax(0,1.1fr);
+      gap:20px;
+    }
+    @media (max-width:880px){
+      body{padding:12px}
+      .app{
+        border-radius:22px;
+        padding:18px 16px 20px;
+        grid-template-columns:1fr;
+      }
+    }
+    header{
+      grid-column:1/-1;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:16px;
+      margin-bottom:8px;
+    }
+    .brand{display:flex;align-items:center;gap:10px}
+    .logo-dot{
+      width:34px;height:34px;border-radius:999px;
+      background:conic-gradient(from 160deg,#b347ff,#ff2f5b,#ff8845,#b347ff);
+      display:flex;align-items:center;justify-content:center;
+      font-weight:700;font-size:13px;letter-spacing:.1em;text-transform:uppercase;
+    }
+    .brand-text strong{font-size:15px;letter-spacing:.08em;text-transform:uppercase}
+    .brand-text span{display:block;font-size:11px;color:var(--muted)}
+    .header-pill{
+      padding:6px 10px;border-radius:999px;
+      border:1px solid var(--border);
+      font-size:11px;color:var(--muted);
+      background:rgba(255,255,255,0.02);
+    }
+    .col{
+      background:
+        radial-gradient(circle at top left,rgba(179,71,255,0.22),transparent 55%),
+        radial-gradient(circle at bottom right,rgba(255,47,91,0.17),transparent 55%),
+        var(--surface);
+      border-radius:var(--radius-xl);
+      border:1px solid rgba(255,255,255,0.06);
+      padding:18px 16px 18px;
+    }
+    .col h2{font-size:16px;margin-bottom:4px}
+    .col p{font-size:12px;color:var(--muted);margin-bottom:14px}
+    .mode-toggle{display:flex;gap:10px;margin-bottom:14px}
+    .toggle-btn{
+      flex:1;padding:8px 10px;border-radius:999px;
+      border:1px solid var(--border);
+      background:rgba(4,0,12,0.6);
+      color:var(--muted);
+      font-size:12px;cursor:pointer;
+      display:flex;align-items:center;justify-content:center;gap:6px;
+    }
+    .toggle-btn.active{
+      background:linear-gradient(135deg,#b347ff,#ff2f5b);
+      color:#fff;border-color:transparent;
+    }
+    .panel{
+      border-radius:var(--radius-lg);
+      border:1px dashed rgba(255,255,255,0.18);
+      background:rgba(7,2,20,0.9);
+      padding:16px;
+      text-align:center;
+    }
+    .panel h3{font-size:13px;margin-bottom:4px}
+    .panel p{font-size:11px;color:var(--muted);margin-bottom:10px}
+    .panel button{
+      margin:4px 3px 0;
+      padding:7px 11px;
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,0.28);
+      background:linear-gradient(135deg,#b347ff,#ff2f5b);
+      color:#fff;
+      font-size:12px;
+      cursor:pointer;
+    }
+    .panel button.secondary{
+      background:rgba(255,255,255,0.02);
+      border-color:var(--border);
+      color:var(--muted);
+    }
+    .panel button:active{transform:scale(.97)}
+    .row{display:flex;gap:10px;margin-top:10px}
+    .row .field{flex:1;text-align:left}
+    label{
+      display:block;font-size:10px;text-transform:uppercase;
+      letter-spacing:.12em;color:var(--muted);margin-bottom:3px;
+    }
+    input[type="range"]{width:100%}
+    select{
+      width:100%;padding:6px 9px;border-radius:999px;
+      border:1px solid var(--border);
+      background:rgba(14,5,30,0.85);
+      color:var(--text);font-size:12px;
+    }
+    .value-pill{margin-top:3px;font-size:11px;color:var(--muted)}
+    .preview-shell{
+      border-radius:var(--radius-xl);
+      background:
+        radial-gradient(circle at top,rgba(179,71,255,0.25),transparent 55%),
+        var(--surface-2);
+      border:1px solid rgba(255,255,255,0.1);
+      padding:14px;
+      display:flex;flex-direction:column;gap:10px;
+      height:100%;
+    }
+    .preview-header{
+      display:flex;justify-content:space-between;
+      align-items:center;font-size:11px;color:var(--muted);
+    }
+    .preview-header strong{font-size:12px;color:var(--text)}
+    canvas{
+      width:100%;
+      border-radius:var(--radius-lg);
+      background:#05030a;
+      min-height:220px;
+      max-height:340px;
+    }
+    .stat-bar{display:flex;gap:8px;font-size:11px;color:var(--muted);margin-top:2px}
+    .stat-pill{
+      padding:5px 9px;border-radius:999px;
+      border:1px solid var(--border);
+      background:rgba(255,255,255,0.03);
+    }
+    .export-row{display:flex;gap:8px;margin-top:4px}
+    .export-row button{
+      flex:1;padding:7px 11px;border-radius:999px;
+      border:1px solid rgba(255,255,255,0.25);
+      background:linear-gradient(135deg,#ff2f5b,#ff8845);
+      color:#fff;font-size:12px;cursor:pointer;
+    }
+    .export-row button.secondary{
+      flex:0 0 auto;
+      background:rgba(255,255,255,0.02);
+      border-color:var(--border);
+      color:var(--muted);
+    }
+    .hint{font-size:10px;color:var(--muted);margin-top:4px}
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <div class="logo-dot">MW</div>
+        <div class="brand-text">
+          <strong>Max Watermark Converter</strong>
+          <span>Darkmode watermark studio</span>
+        </div>
+      </div>
+      <div class="header-pill">Target: ~1 MB outputs</div>
+    </header>
+
+    <section class="col">
+      <h2>Mode</h2>
+      <p>Switch between turning a logo into a watermark asset or stamping a watermark onto content.</p>
+      <div class="mode-toggle">
+        <button class="toggle-btn active" id="mode-create-btn">Create watermark</button>
+        <button class="toggle-btn" id="mode-apply-btn">Apply watermark</button>
+      </div>
+
+      <div class="panel" id="create-panel">
+        <h3>Convert image → watermark</h3>
+        <p>Upload a logo or wordmark, adjust opacity, then export a clean watermark file.</p>
+        <button id="upload-create">Upload logo</button>
+        <div class="row">
+          <div class="field">
+            <label>Opacity</label>
+            <input type="range" id="create-opacity" min="20" max="100" value="40" />
+            <div class="value-pill"><span id="create-opacity-label">40%</span></div>
+          </div>
+          <div class="field">
+            <label>Background</label>
+            <select id="create-bg">
+              <option value="transparent">Transparent PNG</option>
+              <option value="dark">Dark preview</option>
+              <option value="light">Light preview</option>
+            </select>
+          </div>
+        </div>
+        <div class="row" style="margin-top:10px;">
+          <div class="field">
+            <label>Aspect ratio</label>
+            <select id="create-aspect">
+              <option value="auto">Auto (keep logo)</option>
+              <option value="1:1">1 : 1 (square)</option>
+              <option value="4:3">4 : 3</option>
+              <option value="16:9">16 : 9</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Shape</label>
+            <select id="create-shape">
+              <option value="rect">Rectangle</option>
+              <option value="rounded">Rounded</option>
+              <option value="circle">Circle</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel" id="apply-panel" style="display:none;">
+        <h3>Add watermark to image</h3>
+        <p>Drop a base image and watermark, then export compressed JPEG or PNG.</p>
+        <button id="upload-base">Upload base image</button>
+        <button id="upload-watermark" class="secondary">Upload watermark</button>
+        <div class="row">
+          <div class="field">
+            <label>Position</label>
+            <select id="wm-position">
+              <option value="bottom-right">Bottom right</option>
+              <option value="bottom-left">Bottom left</option>
+              <option value="top-right">Top right</option>
+              <option value="top-left">Top left</option>
+              <option value="center">Center</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Opacity</label>
+            <input type="range" id="apply-opacity" min="20" max="100" value="36" />
+            <div class="value-pill"><span id="apply-opacity-label">36%</span></div>
+          </div>
+        </div>
+        <div class="row" style="margin-top:10px;">
+          <div class="field">
+            <label>Aspect ratio</label>
+            <select id="wm-aspect">
+              <option value="auto">Auto (keep logo)</option>
+              <option value="1:1">1 : 1 (square)</option>
+              <option value="4:3">4 : 3</option>
+              <option value="16:9">16 : 9</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Shape</label>
+            <select id="wm-shape">
+              <option value="rect">Rectangle</option>
+              <option value="rounded">Rounded</option>
+              <option value="circle">Circle</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="col">
+      <div class="preview-shell">
+        <div class="preview-header">
+          <strong>Preview</strong>
+          <span id="file-meta">No file loaded</span>
+        </div>
+        <canvas id="preview"></canvas>
+        <div class="stat-bar">
+          <div class="stat-pill">Mode: <span id="mode-label">Create watermark</span></div>
+          <div class="stat-pill">Estimated size: <span id="size-label">0 KB</span></div>
+        </div>
+        <div class="export-row">
+          <button id="export-btn">Export ~1 MB</button>
+          <button class="secondary" id="reset-btn">Reset</button>
+        </div>
+        <div class="hint">All processing runs locally in your browser. Export aims near 1 MB using JPEG quality.</div>
+      </div>
+    </section>
+
+    <input type="file" id="file-create" accept="image/*" hidden />
+    <input type="file" id="file-base" accept="image/*" hidden />
+    <input type="file" id="file-watermark" accept="image/*" hidden />
+
+    <script>
+      const canvas = document.getElementById('preview');
+      const ctx = canvas.getContext('2d');
+      let mode = 'create';
+      let createImage = null;
+      let baseImage = null;
+      let watermarkImage = null;
+
+      function resizeCanvas(width, height){
+        const maxW = 720;
+        const maxH = 420;
+        let w = width, h = height;
+        const ratio = Math.min(maxW / w, maxH / h, 1);
+        w = Math.round(w * ratio);
+        h = Math.round(h * ratio);
+        canvas.width = w;
+        canvas.height = h;
+      }
+
+      function clearCanvas(){
+        ctx.fillStyle = '#05030a';
+        ctx.fillRect(0,0,canvas.width,canvas.height);
+      }
+
+      function applyShapeClip(shape, x, y, w, h){
+        if(shape === 'rect') return;
+        ctx.save();
+        ctx.beginPath();
+        if(shape === 'circle'){
+          const cx = x + w/2;
+          const cy = y + h/2;
+          const r = Math.min(w,h)/2;
+          ctx.arc(cx, cy, r, 0, Math.PI*2);
+        } else if(shape === 'rounded'){
+          const r = Math.min(w,h)*0.25;
+          const right = x + w;
+          const bottom = y + h;
+          ctx.moveTo(x + r, y);
+          ctx.lineTo(right - r, y);
+          ctx.quadraticCurveTo(right, y, right, y + r);
+          ctx.lineTo(right, bottom - r);
+          ctx.quadraticCurveTo(right, bottom, right - r, bottom);
+          ctx.lineTo(x + r, bottom);
+          ctx.quadraticCurveTo(x, bottom, x, bottom - r);
+          ctx.lineTo(x, y + r);
+          ctx.quadraticCurveTo(x, y, x + r, y);
+        }
+        ctx.closePath();
+        ctx.clip();
+      }
+
+      function draw(){
+        if(!canvas.width){ canvas.width = 640; canvas.height = 360; }
+        clearCanvas();
+        if(mode === 'create'){
+          const opacity = Number(document.getElementById('create-opacity').value) / 100;
+          const bg = document.getElementById('create-bg').value;
+          const aspect = document.getElementById('create-aspect').value;
+          const shape = document.getElementById('create-shape').value;
+
+          if(bg === 'dark'){
+            ctx.fillStyle = '#05030a';
+            ctx.fillRect(0,0,canvas.width,canvas.height);
+          } else if(bg === 'light'){
+            ctx.fillStyle = '#f5f5f5';
+            ctx.fillRect(0,0,canvas.width,canvas.height);
+          } else {
+            ctx.clearRect(0,0,canvas.width,canvas.height);
+          }
+
+          if(createImage){
+            let iw = createImage.width;
+            let ih = createImage.height;
+            // base canvas size from image
+            resizeCanvas(iw, ih);
+            if(bg === 'dark'){
+              ctx.fillStyle = '#05030a';
+              ctx.fillRect(0,0,canvas.width,canvas.height);
+            } else if(bg === 'light'){
+              ctx.fillStyle = '#f5f5f5';
+              ctx.fillRect(0,0,canvas.width,canvas.height);
+            } else {
+              ctx.clearRect(0,0,canvas.width,canvas.height);
+            }
+
+            // watermark frame size inside canvas
+            let wmW = canvas.width;
+            let wmH = canvas.height;
+            if(aspect !== 'auto'){
+              const parts = aspect.split(':');
+              const ar = Number(parts[0]) / Number(parts[1] || 1);
+              wmW = canvas.width;
+              wmH = canvas.width / ar;
+              if(wmH > canvas.height){
+                wmH = canvas.height;
+                wmW = canvas.height * ar;
+              }
+            }
+            const x = (canvas.width - wmW)/2;
+            const y = (canvas.height - wmH)/2;
+
+            ctx.save();
+            ctx.globalAlpha = opacity;
+            if(shape === 'rect'){
+              ctx.drawImage(createImage, x, y, wmW, wmH);
+              ctx.restore();
+            } else {
+              applyShapeClip(shape, x, y, wmW, wmH);
+              ctx.drawImage(createImage, x, y, wmW, wmH);
+              ctx.restore();
+            }
+          }
+        } else {
+          const opacity = Number(document.getElementById('apply-opacity').value) / 100;
+          if(baseImage){
+            resizeCanvas(baseImage.width, baseImage.height);
+            ctx.drawImage(baseImage, 0, 0, canvas.width, canvas.height);
+            if(watermarkImage){
+              const pos = document.getElementById('wm-position').value;
+              const aspect = document.getElementById('wm-aspect').value;
+              const shape = document.getElementById('wm-shape').value;
+              const baseScale = 0.25;
+              let wmW = canvas.width * baseScale;
+              let wmH = watermarkImage.height * (wmW / watermarkImage.width);
+
+              if(aspect !== 'auto'){
+                const parts = aspect.split(':');
+                const ar = Number(parts[0]) / Number(parts[1] || 1);
+                wmH = wmW / ar;
+              }
+
+              const pad = canvas.width * 0.03;
+              let x = 0, y = 0;
+              switch(pos){
+                case 'bottom-right':
+                  x = canvas.width - wmW - pad; y = canvas.height - wmH - pad; break;
+                case 'bottom-left':
+                  x = pad; y = canvas.height - wmH - pad; break;
+                case 'top-right':
+                  x = canvas.width - wmW - pad; y = pad; break;
+                case 'top-left':
+                  x = pad; y = pad; break;
+                case 'center':
+                  x = (canvas.width - wmW)/2; y = (canvas.height - wmH)/2; break;
+              }
+
+              ctx.save();
+              ctx.globalAlpha = opacity;
+              if(shape === 'rect'){
+                ctx.drawImage(watermarkImage, x, y, wmW, wmH);
+                ctx.restore();
+              } else {
+                applyShapeClip(shape, x, y, wmW, wmH);
+                ctx.drawImage(watermarkImage, x, y, wmW, wmH);
+                ctx.restore();
+              }
+            }
+          }
+        }
+      }
+
+      function estimateSizeAndUpdateLabel(){
+        canvas.toBlob(blob => {
+          if(!blob) return;
+          const kb = Math.round(blob.size / 1024);
+          document.getElementById('size-label').textContent = kb + ' KB';
+        }, 'image/jpeg', 0.8);
+      }
+
+      function loadImageFromFile(file, cb){
+        const reader = new FileReader();
+        reader.onload = e => {
+          const img = new Image();
+          img.onload = () => cb(img);
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      }
+
+      function updateMode(newMode){
+        mode = newMode;
+        document.getElementById('mode-label').textContent = newMode === 'create' ? 'Create watermark' : 'Apply watermark';
+        document.getElementById('create-panel').style.display = newMode === 'create' ? 'block' : 'none';
+        document.getElementById('apply-panel').style.display = newMode === 'apply' ? 'block' : 'none';
+        document.getElementById('mode-create-btn').classList.toggle('active', newMode === 'create');
+        document.getElementById('mode-apply-btn').classList.toggle('active', newMode === 'apply');
+        draw();
+        estimateSizeAndUpdateLabel();
+      }
+
+      document.getElementById('mode-create-btn').addEventListener('click', () => updateMode('create'));
+      document.getElementById('mode-apply-btn').addEventListener('click', () => updateMode('apply'));
+
+      document.getElementById('create-opacity').addEventListener('input', e => {
+        document.getElementById('create-opacity-label').textContent = e.target.value + '%';
+        draw(); estimateSizeAndUpdateLabel();
+      });
+      document.getElementById('apply-opacity').addEventListener('input', e => {
+        document.getElementById('apply-opacity-label').textContent = e.target.value + '%';
+        draw(); estimateSizeAndUpdateLabel();
+      });
+      document.getElementById('create-bg').addEventListener('change', () => { draw(); estimateSizeAndUpdateLabel(); });
+      document.getElementById('create-aspect').addEventListener('change', () => { draw(); estimateSizeAndUpdateLabel(); });
+      document.getElementById('create-shape').addEventListener('change', () => { draw(); estimateSizeAndUpdateLabel(); });
+      document.getElementById('wm-position').addEventListener('change', () => { draw(); estimateSizeAndUpdateLabel(); });
+      document.getElementById('wm-aspect').addEventListener('change', () => { draw(); estimateSizeAndUpdateLabel(); });
+      document.getElementById('wm-shape').addEventListener('change', () => { draw(); estimateSizeAndUpdateLabel(); });
+
+      document.getElementById('upload-create').addEventListener('click', () => document.getElementById('file-create').click());
+      document.getElementById('upload-base').addEventListener('click', () => document.getElementById('file-base').click());
+      document.getElementById('upload-watermark').addEventListener('click', () => document.getElementById('file-watermark').click());
+
+      document.getElementById('file-create').addEventListener('change', e => {
+        const file = e.target.files[0];
+        if(!file) return;
+        document.getElementById('file-meta').textContent = file.name;
+        loadImageFromFile(file, img => {
+          createImage = img;
+          resizeCanvas(img.width, img.height);
+          draw(); estimateSizeAndUpdateLabel();
+        });
+      });
+
+      document.getElementById('file-base').addEventListener('change', e => {
+        const file = e.target.files[0];
+        if(!file) return;
+        document.getElementById('file-meta').textContent = file.name;
+        loadImageFromFile(file, img => {
+          baseImage = img;
+          resizeCanvas(img.width, img.height);
+          draw(); estimateSizeAndUpdateLabel();
+        });
+      });
+
+      document.getElementById('file-watermark').addEventListener('change', e => {
+        const file = e.target.files[0];
+        if(!file) return;
+        loadImageFromFile(file, img => {
+          watermarkImage = img;
+          draw(); estimateSizeAndUpdateLabel();
+        });
+      });
+
+      document.getElementById('reset-btn').addEventListener('click', () => {
+        createImage = null; baseImage = null; watermarkImage = null;
+        document.getElementById('file-meta').textContent = 'No file loaded';
+        draw();
+        document.getElementById('size-label').textContent = '0 KB';
+      });
+
+      async function exportApprox1MB(){
+        if(!canvas.width || !canvas.height) return;
+        const targetBytes = 1024 * 1024;
+        let quality = 0.9;
+        let blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', quality));
+        if(!blob) return;
+        if(blob.size > targetBytes){
+          let hi = quality, lo = 0.2;
+          for(let i=0;i<7;i++){
+            const mid = (hi + lo)/2;
+            const testBlob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', mid));
+            if(!testBlob) break;
+            if(testBlob.size > targetBytes){ hi = mid; blob = testBlob; } else { lo = mid; blob = testBlob; }
+          }
+        }
+        const kb = Math.round(blob.size / 1024);
+        document.getElementById('size-label').textContent = kb + ' KB';
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = mode === 'create' ? 'watermark.jpg' : 'watermarked-image.jpg';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      }
+
+      document.getElementById('export-btn').addEventListener('click', exportApprox1MB);
+
+      canvas.width = 640; canvas.height = 360; clearCanvas();
+    </script>
+  </div>
+</body>
+</html>
